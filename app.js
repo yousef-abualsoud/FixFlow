@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -22,9 +23,26 @@ app.use('/services', servicesRouter);
 app.use('/tickets', ticketsRouter);
 app.use('/contact', contactRouter);
 
-// TODO (Member 4): catch-all 404 middleware goes here
-// app.use((req, res) => res.status(404).render('error404'));
+// Catch-all 404 middleware
+app.use((req, res) => {
+    res.status(404).render('error404', { title: 'Page Not Found' });
+});
+
+// Central error handler
+app.use((err, req, res, next) => {
+    console.error(err);
+    res.status(500).render('error', {
+        title: 'Server Error',
+        message: 'Something went wrong. Please try again.'
+    });
+});
+
+// MongoDB connection. Set MONGODB_URI to use MongoDB Atlas if needed.
+const mongoUri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/fixflow';
+mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 })
+    .then(() => console.log('MongoDB connected'))
+    .catch((err) => console.error('MongoDB connection failed:', err.message));
 
 app.listen(PORT, () => {
-  console.log(`FixFlow running at http://localhost:${PORT}`);
+    console.log(`FixFlow running at http://localhost:${PORT}`);
 });

@@ -1,0 +1,5 @@
+body { min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; }
+.navbar-brand { letter-spacing: .04em; }
+.card { border-color: #dee2e6; }
+.ticket-description { white-space: pre-wrap; overflow-wrap: anywhere; }

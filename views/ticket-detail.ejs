@@ -1,0 +1,13 @@
+<%- include('partials/header') %>
+<%- include('partials/nav') %>
+<main class="container py-5">
+  <a class="text-decoration-none" href="/tickets">← All tickets</a>
+  <div class="card shadow-sm mt-3"><div class="card-body p-4">
+    <h1><%= ticket.title %></h1>
+    <p class="text-secondary"><%= ticket.category %> · <%= ticket.location %></p>
+    <dl class="row"><dt class="col-sm-3">Urgency</dt><dd class="col-sm-9"><%= ticket.urgency %></dd><dt class="col-sm-3">Status</dt><dd class="col-sm-9"><%= ticket.status %></dd></dl>
+    <h2 class="h5">Description</h2><p class="ticket-description"><%= ticket.description %></p>
+    <div class="d-flex gap-2"><a class="btn btn-primary" href="/tickets/<%= ticket._id %>/edit">Edit ticket</a><form method="post" action="/tickets/<%= ticket._id %>/delete" onsubmit="return confirm('Delete this ticket?')"><button class="btn btn-outline-danger">Delete</button></form></div>
+  </div></div>
+</main>
+<%- include('partials/footer') %>

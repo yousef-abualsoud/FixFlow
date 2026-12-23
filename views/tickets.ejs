@@ -1,0 +1,29 @@
+<%- include('partials/header') %>
+<%- include('partials/nav') %>
+<main class="container py-5">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div><h1 class="mb-1">Maintenance tickets</h1><p class="text-secondary mb-0">Report and track repair requests.</p></div>
+    <a class="btn btn-primary" href="/tickets/new">+ New ticket</a>
+  </div>
+  <div class="card shadow-sm">
+    <% if (!tickets.length) { %>
+      <div class="card-body text-center py-5"><h2 class="h5">No tickets yet</h2><p class="text-secondary">Create your first maintenance request.</p><a class="btn btn-outline-primary" href="/tickets/new">Create ticket</a></div>
+    <% } else { %>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th>Title</th><th>Category</th><th>Location</th><th>Urgency</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+        <% tickets.forEach(ticket => { %>
+          <tr><td><a class="fw-semibold text-decoration-none" href="/tickets/<%= ticket._id %>"><%= ticket.title %></a></td>
+            <td><%= ticket.category %></td><td><%= ticket.location %></td>
+            <td><span class="badge text-bg-<%= ticket.urgency === 'High' ? 'danger' : ticket.urgency === 'Medium' ? 'warning' : 'secondary' %>"><%= ticket.urgency %></span></td>
+            <td><span class="badge text-bg-<%= ticket.status === 'Resolved' ? 'success' : ticket.status === 'In Progress' ? 'primary' : 'secondary' %>"><%= ticket.status %></span></td>
+            <td><div class="d-flex gap-2"><a class="btn btn-outline-primary btn-sm" href="/tickets/<%= ticket._id %>/edit">Edit</a><form method="post" action="/tickets/<%= ticket._id %>/delete" onsubmit="return confirm('Delete this ticket?')"><button class="btn btn-outline-danger btn-sm">Delete</button></form></div></td></tr>
+        <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+</main>
+<%- include('partials/footer') %>
