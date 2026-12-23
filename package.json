@@ -17,8 +17,10 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "dotenv": "^18.0.10",
     "ejs": "^7.0.2",
-    "express": "^4.22.3"
+    "express": "^4.22.3",
+    "mongoose": "^8.24.15"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

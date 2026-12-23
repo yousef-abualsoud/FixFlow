@@ -1,17 +1,112 @@
 const express = require('express');
+const mongoose = require('mongoose');
+const Ticket = require('../models/Ticket');
 const router = express.Router();
-const tickets = [
-    { id: 1, title: 'Water Leak', category: 'Plumbing', location: 'Building A', description: 'Water leaking from the kitchen pipe.', urgency: 'High', status: 'Open' },
-    { id: 2, title: 'Electrical Problem', category: 'Electrical', location: 'Building B', description: 'Lights are not working.', urgency: 'Medium', status: 'In Progress' },
-    { id: 3, title: 'Broken Heater', category: 'Heating', location: 'Building C', description: 'The heater is not working.', urgency: 'Low', status: 'Resolved' },
-    { id: 4, title: 'Elevator Out of Service', category: 'Elevator', location: 'Building D', description: 'The elevator is stuck between floors and is out of service.', urgency: 'High', status: 'Open' }
-];
-router.get('/:id', (req, res) => {
-    const id = Number(req.params.id);
-    const ticket = tickets.find(t => t.id === id);
-    if (!ticket) {
-        return res.status(404).render('error404', { title: 'Ticket Not Found' });
+
+const options = {
+    categories: ['Plumbing', 'Electrical', 'Heating', 'Elevator', 'Other'],
+    urgencies: ['Low', 'Medium', 'High'],
+    statuses: ['Open', 'In Progress', 'Resolved']
+};
+
+function fields(body) {
+    return {
+        title: body.title,
+        category: body.category,
+        location: body.location,
+        description: body.description,
+        urgency: body.urgency,
+        status: body.status
+    };
+}
+
+function form(res, ticket, action, error = '', status = 200) {
+    return res.status(status).render('ticket-form', {
+        title: ticket._id ? 'Edit Ticket' : 'New Ticket',
+        ticket, action, error, ...options
+    });
+}
+
+function notFound(res) {
+    return res.status(404).render('error404', { title: 'Ticket Not Found' });
+}
+
+router.use((req, res, next) => {
+    if (mongoose.connection.readyState !== 1) {
+        return res.status(503).render('error', {
+            title: 'Database Unavailable',
+            message: 'Connect MongoDB and restart the application.'
+        });
     }
-    res.render('ticket-detail', { title: 'Ticket Details', ticket: ticket });
+    next();
 });
+
+router.get('/', async (req, res, next) => {
+    try {
+        const tickets = await Ticket.find().sort({ createdAt: -1 });
+        res.render('tickets', { title: 'Maintenance Tickets', tickets });
+    } catch (error) { next(error); }
+});
+
+router.get('/new', (req, res) => {
+    form(res, { urgency: 'Medium', status: 'Open' }, '/tickets');
+});
+
+router.post('/', async (req, res, next) => {
+    const ticket = fields(req.body);
+    try {
+        const created = await Ticket.create(ticket);
+        res.redirect('/tickets/' + created._id);
+    } catch (error) {
+        if (error.name === 'ValidationError') {
+            return form(res, ticket, '/tickets', 'Please check the required fields.', 400);
+        }
+        next(error);
+    }
+});
+
+router.get('/:id/edit', async (req, res, next) => {
+    try {
+        if (!mongoose.isValidObjectId(req.params.id)) return notFound(res);
+        const ticket = await Ticket.findById(req.params.id);
+        if (!ticket) return notFound(res);
+        form(res, ticket, '/tickets/' + ticket._id + '/edit');
+    } catch (error) { next(error); }
+});
+
+router.post('/:id/edit', async (req, res, next) => {
+    if (!mongoose.isValidObjectId(req.params.id)) return notFound(res);
+    const ticket = fields(req.body);
+    try {
+        const updated = await Ticket.findById(req.params.id);
+        if (!updated) return notFound(res);
+        updated.set(ticket);
+        await updated.save();
+        res.redirect('/tickets/' + updated._id);
+    } catch (error) {
+        if (error.name === 'ValidationError') {
+            return form(res, { ...ticket, _id: req.params.id }, '/tickets/' + req.params.id + '/edit', 'Please check the required fields.', 400);
+        }
+        next(error);
+    }
+});
+
+router.post('/:id/delete', async (req, res, next) => {
+    try {
+        if (!mongoose.isValidObjectId(req.params.id)) return notFound(res);
+        const deleted = await Ticket.findByIdAndDelete(req.params.id);
+        if (!deleted) return notFound(res);
+        res.redirect('/tickets');
+    } catch (error) { next(error); }
+});
+
+router.get('/:id', async (req, res, next) => {
+    try {
+        if (!mongoose.isValidObjectId(req.params.id)) return notFound(res);
+        const ticket = await Ticket.findById(req.params.id);
+        if (!ticket) return notFound(res);
+        res.render('ticket-detail', { title: 'Ticket Details', ticket });
+    } catch (error) { next(error); }
+});
+
 module.exports = router;

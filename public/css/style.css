@@ -89,6 +89,12 @@ main .table thead th {
     --bs-btn-active-border-color: var(--fixflow-primary-dark);
 }
 
+/* Long ticket descriptions */
+.ticket-description {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
 /* Footer */
 .site-footer {
     background-color: #0b2f2b;
