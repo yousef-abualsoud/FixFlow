@@ -5,7 +5,7 @@ const { body, validationResult } = require('express-validator');
 const router = express.Router();
 const users = [];
 
-// Register: عرض الصفحة
+// Show the registration page.
 router.get('/register', (req, res) => {
     res.render('register', {
         title: 'Register',
@@ -15,7 +15,7 @@ router.get('/register', (req, res) => {
     });
 });
 
-// قواعد التحقق من بيانات التسجيل
+// Validation rules for registration.
 const registerRules = [
     body('name')
         .isString().withMessage('Please enter your name.')
@@ -46,7 +46,7 @@ const registerRules = [
         .withMessage('The passwords do not match.')
 ];
 
-// Register: استقبال النموذج وإنشاء الحساب
+// Handle the registration form and create the account.
 router.post('/register', registerRules, async (req, res, next) => {
     const { name, email, password } = req.body;
     const errors = validationResult(req);
@@ -76,25 +76,36 @@ router.post('/register', registerRules, async (req, res, next) => {
             id: users.length + 1,
             name,
             email,
-            passwordHash
+            passwordHash,
+            role: 'resident'
         });
 
-        return res.redirect(303, '/login');
+        return res.redirect(303, '/login?registered=1');
     } catch (error) {
         return next(error);
     }
 });
 
-// Login: عرض الصفحة
+// Show the login page.
 router.get('/login', (req, res) => {
+    let notice = '';
+    if (req.query.loggedOut) {
+        notice = 'You have been logged out.';
+    } else if (req.query.loginRequired) {
+        notice = 'Please log in to continue.';
+    } else if (req.query.registered) {
+        notice = 'Account created. You can log in now.';
+    }
+
     res.render('login', {
         title: 'Login',
         email: '',
-        error: ''
+        error: '',
+        notice
     });
 });
 
-// Login: التحقق من الحساب وحفظ الجلسة
+// Handle the login form and save the user in the session.
 router.post('/login', async (req, res, next) => {
     const email = typeof req.body.email === 'string'
         ? req.body.email.trim().toLowerCase()
@@ -113,7 +124,8 @@ router.post('/login', async (req, res, next) => {
             return res.status(401).render('login', {
                 title: 'Login',
                 email,
-                error: 'Incorrect email or password.'
+                error: 'Incorrect email or password.',
+                notice: ''
             });
         }
 
@@ -123,7 +135,8 @@ router.post('/login', async (req, res, next) => {
             req.session.user = {
                 id: user.id,
                 name: user.name,
-                email: user.email
+                email: user.email,
+                role: user.role
             };
 
             req.session.save(error => {
@@ -134,6 +147,15 @@ router.post('/login', async (req, res, next) => {
     } catch (error) {
         return next(error);
     }
+});
+
+// Log out: destroy the session and clear the session cookie.
+router.post('/logout', (req, res, next) => {
+    req.session.destroy(error => {
+        if (error) return next(error);
+        res.clearCookie('connect.sid');
+        res.redirect('/login?loggedOut=1');
+    });
 });
 
 module.exports = router;

@@ -1,4 +1,5 @@
 <% const currentPage = typeof title !== 'undefined' ? title : ''; %>
+<% const user = typeof currentUser !== 'undefined' ? currentUser : null; %>
 <nav class="navbar navbar-expand-lg navbar-dark site-navbar">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-2" href="/">
@@ -10,7 +11,7 @@
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="mainNav">
-            <ul class="navbar-nav ms-auto">
+            <ul class="navbar-nav ms-auto align-items-lg-center">
                 <li class="nav-item">
                     <a class="nav-link<%= currentPage === 'Home' ? ' active' : '' %>" href="/">Home</a>
                 </li>
@@ -26,6 +27,23 @@
                 <li class="nav-item">
                     <a class="nav-link<%= currentPage === 'Contact Us' ? ' active' : '' %>" href="/contact">Contact</a>
                 </li>
+                <% if (user) { %>
+                    <li class="nav-item">
+                        <span class="navbar-text px-lg-2">Hi, <%= user.name %></span>
+                    </li>
+                    <li class="nav-item">
+                        <form action="/logout" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-light">Logout</button>
+                        </form>
+                    </li>
+                <% } else { %>
+                    <li class="nav-item">
+                        <a class="nav-link<%= currentPage === 'Login' ? ' active' : '' %>" href="/login">Login</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link<%= currentPage === 'Register' ? ' active' : '' %>" href="/register">Register</a>
+                    </li>
+                <% } %>
             </ul>
         </div>
     </div>

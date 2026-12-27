@@ -1,5 +1,6 @@
 const express = require('express');
 const store = require('../data/store');
+const { requireLogin } = require('../middleware/auth');
 const router = express.Router();
 
 const options = {
@@ -69,11 +70,11 @@ router.get('/', (req, res) => {
     res.render('tickets', { title: 'Maintenance Tickets', tickets: store.listTickets() });
 });
 
-router.get('/new', (req, res) => {
+router.get('/new', requireLogin, (req, res) => {
     form(res, { urgency: 'Medium', status: 'Open' }, '/tickets');
 });
 
-router.post('/', (req, res) => {
+router.post('/', requireLogin, (req, res) => {
     const ticket = fields(req.body);
     const errors = validate(ticket);
     if (errors.length) {
@@ -83,14 +84,14 @@ router.post('/', (req, res) => {
     res.redirect('/tickets/' + created.id);
 });
 
-router.get('/:id/edit', (req, res) => {
+router.get('/:id/edit', requireLogin, (req, res) => {
     const id = parseId(req.params.id);
     const ticket = id && store.getTicket(id);
     if (!ticket) return notFound(res);
     form(res, ticket, '/tickets/' + ticket.id + '/edit');
 });
 
-router.post('/:id/edit', (req, res) => {
+router.post('/:id/edit', requireLogin, (req, res) => {
     const id = parseId(req.params.id);
     const ticket = id && store.getTicket(id);
     if (!ticket) return notFound(res);
@@ -103,7 +104,7 @@ router.post('/:id/edit', (req, res) => {
     res.redirect('/tickets/' + ticket.id);
 });
 
-router.post('/:id/delete', (req, res) => {
+router.post('/:id/delete', requireLogin, (req, res) => {
     const id = parseId(req.params.id);
     if (!id || !store.deleteTicket(id)) return notFound(res);
     res.redirect('/tickets');

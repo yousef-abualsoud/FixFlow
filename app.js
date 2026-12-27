@@ -24,6 +24,12 @@ app.use(session({
     }
 }));
 
+// Make the logged-in user available to every EJS template.
+app.use((req, res, next) => {
+    res.locals.currentUser = req.session.user || null;
+    next();
+});
+
 app.use('/', authRouter);
 
 // Routers
