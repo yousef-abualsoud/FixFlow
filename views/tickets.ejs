@@ -14,11 +14,11 @@
         <thead class="table-light"><tr><th>Title</th><th>Category</th><th>Location</th><th>Urgency</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody>
         <% tickets.forEach(ticket => { %>
-          <tr><td><a class="fw-semibold text-decoration-none" href="/tickets/<%= ticket._id %>"><%= ticket.title %></a></td>
+          <tr><td><a class="fw-semibold text-decoration-none" href="/tickets/<%= ticket.id %>"><%= ticket.title %></a></td>
             <td><%= ticket.category %></td><td><%= ticket.location %></td>
             <td><span class="badge text-bg-<%= ticket.urgency === 'High' ? 'danger' : ticket.urgency === 'Medium' ? 'warning' : 'secondary' %>"><%= ticket.urgency %></span></td>
             <td><span class="badge text-bg-<%= ticket.status === 'Resolved' ? 'success' : ticket.status === 'In Progress' ? 'primary' : 'secondary' %>"><%= ticket.status %></span></td>
-            <td><div class="d-flex gap-2"><a class="btn btn-outline-primary btn-sm" href="/tickets/<%= ticket._id %>/edit">Edit</a><form method="post" action="/tickets/<%= ticket._id %>/delete" onsubmit="return confirm('Delete this ticket?')"><button class="btn btn-outline-danger btn-sm">Delete</button></form></div></td></tr>
+            <td><div class="d-flex gap-2"><a class="btn btn-outline-primary btn-sm" href="/tickets/<%= ticket.id %>/edit">Edit</a><form method="post" action="/tickets/<%= ticket.id %>/delete" onsubmit="return confirm('Delete this ticket?')"><button class="btn btn-outline-danger btn-sm">Delete</button></form></div></td></tr>
         <% }) %>
         </tbody>
       </table>

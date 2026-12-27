@@ -1,6 +1,5 @@
 const express = require('express');
-const mongoose = require('mongoose');
-const Ticket = require('../models/Ticket');
+const store = require('../data/store');
 const router = express.Router();
 
 const options = {
@@ -11,18 +10,53 @@ const options = {
 
 function fields(body) {
     return {
-        title: body.title,
+        title: typeof body.title === 'string' ? body.title.trim() : '',
         category: body.category,
-        location: body.location,
-        description: body.description,
+        location: typeof body.location === 'string' ? body.location.trim() : '',
+        description: typeof body.description === 'string' ? body.description.trim() : '',
         urgency: body.urgency,
         status: body.status
     };
 }
 
+function validate(ticket) {
+    const errors = [];
+    if (!ticket.title) {
+        errors.push('Title is required.');
+    } else if (ticket.title.length > 100) {
+        errors.push('Title must be 100 characters or fewer.');
+    }
+    if (!options.categories.includes(ticket.category)) {
+        errors.push('Please choose a valid category.');
+    }
+    if (!ticket.location) {
+        errors.push('Location is required.');
+    } else if (ticket.location.length > 120) {
+        errors.push('Location must be 120 characters or fewer.');
+    }
+    if (!ticket.description) {
+        errors.push('Description is required.');
+    } else if (ticket.description.length > 1000) {
+        errors.push('Description must be 1000 characters or fewer.');
+    }
+    if (!options.urgencies.includes(ticket.urgency)) {
+        errors.push('Please choose a valid urgency.');
+    }
+    if (!options.statuses.includes(ticket.status)) {
+        errors.push('Please choose a valid status.');
+    }
+    return errors;
+}
+
+function parseId(value) {
+    if (!/^\d+$/.test(value)) return null;
+    const id = Number(value);
+    return id > 0 ? id : null;
+}
+
 function form(res, ticket, action, error = '', status = 200) {
     return res.status(status).render('ticket-form', {
-        title: ticket._id ? 'Edit Ticket' : 'New Ticket',
+        title: ticket.id ? 'Edit Ticket' : 'New Ticket',
         ticket, action, error, ...options
     });
 }
@@ -31,82 +65,55 @@ function notFound(res) {
     return res.status(404).render('error404', { title: 'Ticket Not Found' });
 }
 
-router.use((req, res, next) => {
-    if (mongoose.connection.readyState !== 1) {
-        return res.status(503).render('error', {
-            title: 'Database Unavailable',
-            message: 'Connect MongoDB and restart the application.'
-        });
-    }
-    next();
-});
-
-router.get('/', async (req, res, next) => {
-    try {
-        const tickets = await Ticket.find().sort({ createdAt: -1 });
-        res.render('tickets', { title: 'Maintenance Tickets', tickets });
-    } catch (error) { next(error); }
+router.get('/', (req, res) => {
+    res.render('tickets', { title: 'Maintenance Tickets', tickets: store.listTickets() });
 });
 
 router.get('/new', (req, res) => {
     form(res, { urgency: 'Medium', status: 'Open' }, '/tickets');
 });
 
-router.post('/', async (req, res, next) => {
+router.post('/', (req, res) => {
     const ticket = fields(req.body);
-    try {
-        const created = await Ticket.create(ticket);
-        res.redirect('/tickets/' + created._id);
-    } catch (error) {
-        if (error.name === 'ValidationError') {
-            return form(res, ticket, '/tickets', 'Please check the required fields.', 400);
-        }
-        next(error);
+    const errors = validate(ticket);
+    if (errors.length) {
+        return form(res, ticket, '/tickets', errors.join(' '), 400);
     }
+    const created = store.createTicket(ticket);
+    res.redirect('/tickets/' + created.id);
 });
 
-router.get('/:id/edit', async (req, res, next) => {
-    try {
-        if (!mongoose.isValidObjectId(req.params.id)) return notFound(res);
-        const ticket = await Ticket.findById(req.params.id);
-        if (!ticket) return notFound(res);
-        form(res, ticket, '/tickets/' + ticket._id + '/edit');
-    } catch (error) { next(error); }
+router.get('/:id/edit', (req, res) => {
+    const id = parseId(req.params.id);
+    const ticket = id && store.getTicket(id);
+    if (!ticket) return notFound(res);
+    form(res, ticket, '/tickets/' + ticket.id + '/edit');
 });
 
-router.post('/:id/edit', async (req, res, next) => {
-    if (!mongoose.isValidObjectId(req.params.id)) return notFound(res);
-    const ticket = fields(req.body);
-    try {
-        const updated = await Ticket.findById(req.params.id);
-        if (!updated) return notFound(res);
-        updated.set(ticket);
-        await updated.save();
-        res.redirect('/tickets/' + updated._id);
-    } catch (error) {
-        if (error.name === 'ValidationError') {
-            return form(res, { ...ticket, _id: req.params.id }, '/tickets/' + req.params.id + '/edit', 'Please check the required fields.', 400);
-        }
-        next(error);
+router.post('/:id/edit', (req, res) => {
+    const id = parseId(req.params.id);
+    const ticket = id && store.getTicket(id);
+    if (!ticket) return notFound(res);
+    const updated = fields(req.body);
+    const errors = validate(updated);
+    if (errors.length) {
+        return form(res, { ...updated, id: ticket.id }, '/tickets/' + ticket.id + '/edit', errors.join(' '), 400);
     }
+    store.updateTicket(ticket.id, updated);
+    res.redirect('/tickets/' + ticket.id);
 });
 
-router.post('/:id/delete', async (req, res, next) => {
-    try {
-        if (!mongoose.isValidObjectId(req.params.id)) return notFound(res);
-        const deleted = await Ticket.findByIdAndDelete(req.params.id);
-        if (!deleted) return notFound(res);
-        res.redirect('/tickets');
-    } catch (error) { next(error); }
+router.post('/:id/delete', (req, res) => {
+    const id = parseId(req.params.id);
+    if (!id || !store.deleteTicket(id)) return notFound(res);
+    res.redirect('/tickets');
 });
 
-router.get('/:id', async (req, res, next) => {
-    try {
-        if (!mongoose.isValidObjectId(req.params.id)) return notFound(res);
-        const ticket = await Ticket.findById(req.params.id);
-        if (!ticket) return notFound(res);
-        res.render('ticket-detail', { title: 'Ticket Details', ticket });
-    } catch (error) { next(error); }
+router.get('/:id', (req, res) => {
+    const id = parseId(req.params.id);
+    const ticket = id && store.getTicket(id);
+    if (!ticket) return notFound(res);
+    res.render('ticket-detail', { title: 'Ticket Details', ticket });
 });
 
 module.exports = router;
