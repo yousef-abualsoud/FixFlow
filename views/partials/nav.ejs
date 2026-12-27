@@ -30,6 +30,9 @@
                 <li class="nav-item">
                     <a class="nav-link<%= currentPage === 'Preferences' ? ' active' : '' %>" href="/preferences">Preferences</a>
                 </li>
+                <li class="nav-item d-none d-lg-block" aria-hidden="true">
+                    <span class="navbar-separator d-block"></span>
+                </li>
                 <% if (user) { %>
                     <li class="nav-item">
                         <a class="nav-link<%= currentPage === 'Dashboard' ? ' active' : '' %>" href="/dashboard">Dashboard</a>
