@@ -6,4 +6,12 @@ function requireLogin(req, res, next) {
     next();
 }
 
-module.exports = { requireLogin };
+// Middleware that keeps logged-in users away from login/register pages.
+function requireGuest(req, res, next) {
+    if (req.session.user) {
+        return res.redirect('/dashboard');
+    }
+    next();
+}
+
+module.exports = { requireLogin, requireGuest };

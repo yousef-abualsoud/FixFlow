@@ -29,6 +29,9 @@
                 </li>
                 <% if (user) { %>
                     <li class="nav-item">
+                        <a class="nav-link<%= currentPage === 'Dashboard' ? ' active' : '' %>" href="/dashboard">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
                         <span class="navbar-text px-lg-2">Hi, <%= user.name %></span>
                     </li>
                     <li class="nav-item">

@@ -1,12 +1,13 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const { body, validationResult } = require('express-validator');
+const { requireGuest } = require('../middleware/auth');
 
 const router = express.Router();
 const users = [];
 
 // Show the registration page.
-router.get('/register', (req, res) => {
+router.get('/register', requireGuest, (req, res) => {
     res.render('register', {
         title: 'Register',
         name: '',
@@ -87,7 +88,7 @@ router.post('/register', registerRules, async (req, res, next) => {
 });
 
 // Show the login page.
-router.get('/login', (req, res) => {
+router.get('/login', requireGuest, (req, res) => {
     let notice = '';
     if (req.query.loggedOut) {
         notice = 'You have been logged out.';
@@ -141,7 +142,7 @@ router.post('/login', async (req, res, next) => {
 
             req.session.save(error => {
                 if (error) return next(error);
-                return res.redirect(303, '/');
+                return res.redirect(303, '/dashboard');
             });
         });
     } catch (error) {

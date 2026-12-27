@@ -37,11 +37,13 @@ const indexRouter = require('./routes/index');
 const servicesRouter = require('./routes/services');
 const ticketsRouter = require('./routes/tickets');
 const contactRouter = require('./routes/contact');
+const dashboardRouter = require('./routes/dashboard');
 
 app.use('/', indexRouter);
 app.use('/services', servicesRouter);
 app.use('/tickets', ticketsRouter);
 app.use('/contact', contactRouter);
+app.use('/dashboard', dashboardRouter);
 
 // Catch-all 404 middleware
 app.use((req, res) => {
