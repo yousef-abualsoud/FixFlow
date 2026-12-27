@@ -1,22 +1,25 @@
 <%- include('partials/header') %>
-<%- include('partials/nav') %>
 <main class="container py-5">
-  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-    <div><h1 class="mb-1">Maintenance tickets</h1><p class="text-secondary mb-0">Report and track repair requests.</p></div>
-    <div class="d-flex flex-wrap gap-2">
-      <a class="btn btn-outline-primary" href="/tickets/search">Search</a>
-      <% if (typeof currentUser !== 'undefined' && currentUser) { %>
-        <a class="btn btn-outline-primary" href="/tickets/mine">My submissions</a>
-      <% } %>
-      <a class="btn btn-primary" href="/tickets/new">+ New ticket</a>
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div><h1 class="mb-1">Maintenance tickets</h1><p class="text-secondary mb-0">Report and track repair requests.</p></div>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-outline-primary" href="/tickets/search">Search</a>
+          <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+            <a class="btn btn-outline-primary" href="/tickets/mine">My submissions</a>
+          <% } %>
+          <a class="btn btn-primary" href="/tickets/new">+ New ticket</a>
+        </div>
+      </div>
+      <div class="card shadow-sm">
+        <% if (!tickets.length) { %>
+          <div class="card-body text-center py-5"><h2 class="h5">No tickets yet</h2><p class="text-secondary">Create your first maintenance request.</p><a class="btn btn-outline-primary" href="/tickets/new">Create ticket</a></div>
+        <% } else { %>
+          <%- include('partials/ticket-table') %>
+        <% } %>
+      </div>
     </div>
-  </div>
-  <div class="card shadow-sm">
-    <% if (!tickets.length) { %>
-      <div class="card-body text-center py-5"><h2 class="h5">No tickets yet</h2><p class="text-secondary">Create your first maintenance request.</p><a class="btn btn-outline-primary" href="/tickets/new">Create ticket</a></div>
-    <% } else { %>
-      <%- include('partials/ticket-table') %>
-    <% } %>
   </div>
 </main>
 <%- include('partials/footer') %>

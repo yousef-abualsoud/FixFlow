@@ -1,23 +1,26 @@
 <%- include('partials/header') %>
-<%- include('partials/nav') %>
 <main class="container py-5">
-  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-    <div>
-      <h1 class="mb-1">My submissions</h1>
-      <p class="text-secondary mb-0">Tickets you have reported, <%= currentUser.name %>.</p>
-    </div>
-    <a class="btn btn-primary" href="/tickets/new">+ New ticket</a>
-  </div>
-  <div class="card shadow-sm">
-    <% if (!tickets.length) { %>
-      <div class="card-body text-center py-5">
-        <h2 class="h5">No submissions yet</h2>
-        <p class="text-secondary">Create your first maintenance request.</p>
-        <a class="btn btn-outline-primary" href="/tickets/new">Create ticket</a>
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div>
+          <h1 class="mb-1">My submissions</h1>
+          <p class="text-secondary mb-0">Tickets you have reported, <%= currentUser.name %>.</p>
+        </div>
+        <a class="btn btn-primary" href="/tickets/new">+ New ticket</a>
       </div>
-    <% } else { %>
-      <%- include('partials/ticket-table') %>
-    <% } %>
+      <div class="card shadow-sm">
+        <% if (!tickets.length) { %>
+          <div class="card-body text-center py-5">
+            <h2 class="h5">No submissions yet</h2>
+            <p class="text-secondary">Create your first maintenance request.</p>
+            <a class="btn btn-outline-primary" href="/tickets/new">Create ticket</a>
+          </div>
+        <% } else { %>
+          <%- include('partials/ticket-table') %>
+        <% } %>
+      </div>
+    </div>
   </div>
 </main>
 <%- include('partials/footer') %>

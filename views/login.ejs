@@ -1,40 +1,43 @@
 <%- include('partials/header') %>
-<%- include('partials/nav') %>
 
 <main class="container py-4">
-    <h1>Log in to FixFlow</h1>
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-5">
+            <h1>Log in to FixFlow</h1>
 
-    <% if (notice) { %>
-        <div class="alert alert-info" role="alert"><%= notice %></div>
-    <% } %>
-
-    <% if (error) { %>
-        <div class="alert alert-danger" role="alert"><%= error %></div>
-    <% } %>
-
-    <form action="/login" method="POST" novalidate>
-        <div class="mb-3">
-            <label for="email" class="form-label">Email address</label>
-            <input id="email" name="email" type="email" class="form-control<%= errors.email ? ' is-invalid' : '' %>"
-                   value="<%= email %>" autocomplete="username" required>
-            <% if (errors.email) { %>
-                <div class="invalid-feedback"><%= errors.email.msg %></div>
+            <% if (notice) { %>
+                <div class="alert alert-info" role="alert"><%= notice %></div>
             <% } %>
-        </div>
 
-        <div class="mb-3">
-            <label for="password" class="form-label">Password</label>
-            <input id="password" name="password" type="password" class="form-control<%= errors.password ? ' is-invalid' : '' %>"
-                   autocomplete="current-password" required>
-            <% if (errors.password) { %>
-                <div class="invalid-feedback"><%= errors.password.msg %></div>
+            <% if (error) { %>
+                <div class="alert alert-danger" role="alert"><%= error %></div>
             <% } %>
+
+            <form action="/login" method="POST" novalidate>
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email address</label>
+                    <input id="email" name="email" type="email" class="form-control<%= errors.email ? ' is-invalid' : '' %>"
+                           value="<%= email %>" autocomplete="username" required>
+                    <% if (errors.email) { %>
+                        <div class="invalid-feedback"><%= errors.email.msg %></div>
+                    <% } %>
+                </div>
+
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <input id="password" name="password" type="password" class="form-control<%= errors.password ? ' is-invalid' : '' %>"
+                           autocomplete="current-password" required>
+                    <% if (errors.password) { %>
+                        <div class="invalid-feedback"><%= errors.password.msg %></div>
+                    <% } %>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Log in</button>
+            </form>
+
+            <p class="mt-3">New to FixFlow? <a href="/register">Create an account</a></p>
         </div>
-
-        <button type="submit" class="btn btn-primary">Log in</button>
-    </form>
-
-    <p class="mt-3">New to FixFlow? <a href="/register">Create an account</a></p>
+    </div>
 </main>
 
 <%- include('partials/footer') %>

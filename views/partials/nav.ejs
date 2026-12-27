@@ -1,5 +1,6 @@
 <% const currentPage = typeof title !== 'undefined' ? title : ''; %>
 <% const user = typeof currentUser !== 'undefined' ? currentUser : null; %>
+<% const ticketPages = ['Maintenance Tickets', 'Search Tickets', 'My Submissions', 'New Ticket', 'Edit Ticket', 'Ticket Details']; %>
 <nav class="navbar navbar-expand-lg navbar-dark site-navbar">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-2" href="/">
@@ -22,7 +23,7 @@
                     <a class="nav-link<%= currentPage === 'Services' ? ' active' : '' %>" href="/services">Services</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link<%= currentPage === 'Maintenance Tickets' ? ' active' : '' %>" href="/tickets">Tickets</a>
+                    <a class="nav-link<%= ticketPages.includes(currentPage) ? ' active' : '' %>" href="/tickets">Tickets</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link<%= currentPage === 'Contact Us' ? ' active' : '' %>" href="/contact">Contact</a>
