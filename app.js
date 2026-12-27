@@ -1,5 +1,8 @@
 require('dotenv').config();
 const express = require('express');
+const session = require('express-session');
+const { randomBytes } = require('node:crypto');
+const authRouter = require('./routes/auth');
 const mongoose = require('mongoose');
 
 const app = express();
@@ -12,6 +15,17 @@ app.set('view engine', 'ejs');
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(express.static('public'));
+app.use(session({
+    secret: process.env.SESSION_SECRET || randomBytes(32).toString('hex'),
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        sameSite: 'lax'
+    }
+}));
+
+app.use('/', authRouter);
 
 // Routers
 const indexRouter = require('./routes/index');
