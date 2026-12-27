@@ -10,6 +10,8 @@ const tickets = [
         description: 'Water leaking from the kitchen pipe.',
         urgency: 'High',
         status: 'Open',
+        submittedBy: null,
+        submittedByName: 'Sample resident',
         createdAt: new Date('2026-11-20T09:00:00Z')
     },
     {
@@ -20,6 +22,8 @@ const tickets = [
         description: 'Lights are not working in the hallway.',
         urgency: 'Medium',
         status: 'In Progress',
+        submittedBy: null,
+        submittedByName: 'Sample resident',
         createdAt: new Date('2026-11-21T11:30:00Z')
     },
     {
@@ -30,6 +34,8 @@ const tickets = [
         description: 'The heater is not working.',
         urgency: 'Low',
         status: 'Resolved',
+        submittedBy: null,
+        submittedByName: 'Sample resident',
         createdAt: new Date('2026-11-22T14:15:00Z')
     }
 ];

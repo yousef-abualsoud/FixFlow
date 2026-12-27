@@ -66,6 +66,17 @@ function notFound(res) {
     return res.status(404).render('error404', { title: 'Ticket Not Found' });
 }
 
+function forbidden(res) {
+    return res.status(403).render('error', {
+        title: 'Not Allowed',
+        message: 'You can only edit or delete tickets that you submitted.'
+    });
+}
+
+function isOwner(ticket, user) {
+    return Boolean(user) && ticket.submittedBy === user.id;
+}
+
 router.get('/', (req, res) => {
     res.render('tickets', { title: 'Maintenance Tickets', tickets: store.listTickets() });
 });
@@ -74,13 +85,22 @@ router.get('/new', requireLogin, (req, res) => {
     form(res, { urgency: 'Medium', status: 'Open' }, '/tickets');
 });
 
+router.get('/mine', requireLogin, (req, res) => {
+    const tickets = store.listTickets().filter(ticket => ticket.submittedBy === req.session.user.id);
+    res.render('my-submissions', { title: 'My Submissions', tickets });
+});
+
 router.post('/', requireLogin, (req, res) => {
     const ticket = fields(req.body);
     const errors = validate(ticket);
     if (errors.length) {
         return form(res, ticket, '/tickets', errors.join(' '), 400);
     }
-    const created = store.createTicket(ticket);
+    const created = store.createTicket({
+        ...ticket,
+        submittedBy: req.session.user.id,
+        submittedByName: req.session.user.name
+    });
     res.redirect('/tickets/' + created.id);
 });
 
@@ -88,6 +108,7 @@ router.get('/:id/edit', requireLogin, (req, res) => {
     const id = parseId(req.params.id);
     const ticket = id && store.getTicket(id);
     if (!ticket) return notFound(res);
+    if (!isOwner(ticket, req.session.user)) return forbidden(res);
     form(res, ticket, '/tickets/' + ticket.id + '/edit');
 });
 
@@ -95,6 +116,7 @@ router.post('/:id/edit', requireLogin, (req, res) => {
     const id = parseId(req.params.id);
     const ticket = id && store.getTicket(id);
     if (!ticket) return notFound(res);
+    if (!isOwner(ticket, req.session.user)) return forbidden(res);
     const updated = fields(req.body);
     const errors = validate(updated);
     if (errors.length) {
@@ -106,7 +128,10 @@ router.post('/:id/edit', requireLogin, (req, res) => {
 
 router.post('/:id/delete', requireLogin, (req, res) => {
     const id = parseId(req.params.id);
-    if (!id || !store.deleteTicket(id)) return notFound(res);
+    const ticket = id && store.getTicket(id);
+    if (!ticket) return notFound(res);
+    if (!isOwner(ticket, req.session.user)) return forbidden(res);
+    store.deleteTicket(ticket.id);
     res.redirect('/tickets');
 });
 

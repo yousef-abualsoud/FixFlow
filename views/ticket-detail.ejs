@@ -27,6 +27,14 @@
         <div>
             <h1 class="mb-1"><%= ticket.title %></h1>
             <p class="text-muted mb-0">Ticket #<%= ticket.id %> &middot; <%= ticket.category %></p>
+            <% if (typeof currentUser !== 'undefined' && currentUser && ticket.submittedBy === currentUser.id) { %>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <a class="btn btn-sm btn-outline-primary" href="/tickets/<%= ticket.id %>/edit">Edit</a>
+                    <form method="post" action="/tickets/<%= ticket.id %>/delete" onsubmit="return confirm('Delete this ticket?')">
+                        <button class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </div>
+            <% } %>
         </div>
         <span class="badge fs-6 <%= statusClass %>"><%= ticket.status %></span>
     </div>
@@ -54,12 +62,16 @@
 
                     <dt class="col-5">Status</dt>
                     <dd class="col-7"><span class="badge <%= statusClass %>"><%= ticket.status %></span></dd>
+
+                    <dt class="col-5">Submitted by</dt>
+                    <dd class="col-7"><%= ticket.submittedByName || 'Sample resident' %></dd>
                 </dl>
             </section>
         </div>
     </div>
 
     <div class="mt-4 d-flex flex-wrap gap-2">
+        <a href="/tickets" class="btn btn-outline-primary">Back to Tickets</a>
         <a href="/services" class="btn btn-outline-primary">Back to Services</a>
         <a href="/" class="btn btn-outline-primary">Back to Home</a>
     </div>
