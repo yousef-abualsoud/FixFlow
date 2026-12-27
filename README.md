@@ -90,6 +90,37 @@ No database is required for Phase 2. Tickets and registered users are stored in 
 and reset when the server restarts (register an account, then log in, to try the
 protected pages).
 
+## Try it out
+
+1. Open [http://localhost:3000](http://localhost:3000) — the nav shows **Login** and **Register**.
+2. Click **Register** and create an account (for example `resident@example.com` / `password123`).
+3. Log in — you land on your **Dashboard**, and the nav shows your name and **Logout**.
+4. Click **Submit a ticket** to create a maintenance request; it appears under **My submissions**.
+5. Use **Search** on the tickets page to filter with a GET form (`/tickets/search?q=leak`).
+6. Open **Preferences** to switch to the dark theme (saved in a cookie for 30 days) and
+   see the last page you visited.
+7. Click **Logout** to destroy the session and return to the login page.
+
+## Pages
+
+| Page | Route | Phase |
+| --- | --- | --- |
+| Home | `/` | 1 |
+| About | `/about` | 1 |
+| Services | `/services` | 1 |
+| Contact (display-only) | `/contact` | 1 |
+| Ticket list | `/tickets` | 2 |
+| Ticket detail | `/tickets/:id` | 1 |
+| 404 / Error | any unknown URL | 1 |
+| Register | `/register` | 2 |
+| Login | `/login` | 2 |
+| Dashboard | `/dashboard` | 2 |
+| Submit / Request ticket | `/tickets/new` | 2 |
+| Edit ticket | `/tickets/:id/edit` | 2 |
+| My Submissions | `/tickets/mine` | 2 |
+| Search / Filter | `/tickets/search` | 2 |
+| Cookie Preferences | `/preferences` | 2 |
+
 ## Routes
 
 | Route | Method | Page / action |
