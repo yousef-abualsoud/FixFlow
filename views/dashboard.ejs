@@ -34,6 +34,8 @@
       <dd class="col-sm-9"><%= currentUser.email %></dd>
       <dt class="col-sm-3">Role</dt>
       <dd class="col-sm-9"><span class="badge text-bg-info"><%= currentUser.role %></span></dd>
+      <dt class="col-sm-3">Last page visited</dt>
+      <dd class="col-sm-9"><code><%= lastVisited || 'Not recorded yet' %></code></dd>
     </dl>
   </div>
 
@@ -41,6 +43,7 @@
     <a class="btn btn-primary" href="/tickets/new">Submit a ticket</a>
     <a class="btn btn-outline-primary" href="/tickets/mine">My submissions</a>
     <a class="btn btn-outline-primary" href="/tickets">Browse tickets</a>
+    <a class="btn btn-outline-primary" href="/preferences">Preferences</a>
   </div>
 
   <div class="card p-4">

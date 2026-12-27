@@ -1,6 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const session = require('express-session');
+const cookieParser = require('cookie-parser');
 const { randomBytes } = require('node:crypto');
 const authRouter = require('./routes/auth');
 
@@ -14,6 +15,7 @@ app.set('view engine', 'ejs');
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(express.static('public'));
+app.use(cookieParser());
 app.use(session({
     secret: process.env.SESSION_SECRET || randomBytes(32).toString('hex'),
     resave: false,
@@ -24,11 +26,24 @@ app.use(session({
     }
 }));
 
-// Make the logged-in user and any flash message available to every EJS template.
+// Make the logged-in user, flash message, and theme cookie available to every EJS template.
 app.use((req, res, next) => {
     res.locals.currentUser = req.session.user || null;
     res.locals.flash = req.session.flash || null;
+    res.locals.theme = req.cookies.theme === 'dark' ? 'dark' : 'light';
     if (req.session.flash) delete req.session.flash;
+    next();
+});
+
+// Track the last page visited in a cookie (read on the dashboard and preferences pages).
+app.use((req, res, next) => {
+    if (req.method === 'GET') {
+        res.cookie('lastVisited', req.originalUrl, {
+            maxAge: 7 * 24 * 60 * 60 * 1000,
+            httpOnly: true,
+            sameSite: 'lax'
+        });
+    }
     next();
 });
 
@@ -40,12 +55,14 @@ const servicesRouter = require('./routes/services');
 const ticketsRouter = require('./routes/tickets');
 const contactRouter = require('./routes/contact');
 const dashboardRouter = require('./routes/dashboard');
+const preferencesRouter = require('./routes/preferences');
 
 app.use('/', indexRouter);
 app.use('/services', servicesRouter);
 app.use('/tickets', ticketsRouter);
 app.use('/contact', contactRouter);
 app.use('/dashboard', dashboardRouter);
+app.use('/preferences', preferencesRouter);
 
 // Catch-all 404 middleware
 app.use((req, res) => {

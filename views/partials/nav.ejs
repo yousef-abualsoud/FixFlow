@@ -27,6 +27,9 @@
                 <li class="nav-item">
                     <a class="nav-link<%= currentPage === 'Contact Us' ? ' active' : '' %>" href="/contact">Contact</a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link<%= currentPage === 'Preferences' ? ' active' : '' %>" href="/preferences">Preferences</a>
+                </li>
                 <% if (user) { %>
                     <li class="nav-item">
                         <a class="nav-link<%= currentPage === 'Dashboard' ? ' active' : '' %>" href="/dashboard">Dashboard</a>

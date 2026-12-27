@@ -16,7 +16,8 @@ router.get('/', requireLogin, (req, res) => {
             open: allTickets.filter(ticket => ticket.status === 'Open').length,
             mine: myTickets.length
         },
-        recent: myTickets.slice(0, 5)
+        recent: myTickets.slice(0, 5),
+        lastVisited: req.cookies.lastVisited || ''
     });
 });
 

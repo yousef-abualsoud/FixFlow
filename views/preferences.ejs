@@ -1,0 +1,32 @@
+<%- include('partials/header') %>
+<%- include('partials/nav') %>
+<main class="container py-5">
+  <div class="row justify-content-center"><div class="col-lg-7">
+    <h1 class="mb-1">Preferences</h1>
+    <p class="text-secondary mb-4">Choose how FixFlow looks for you. Your choice is saved in a cookie for 30 days.</p>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-danger" role="alert"><%= error %></div>
+    <% } %>
+
+    <form method="post" action="/preferences" class="card p-4 mb-4">
+      <h2 class="h5 mb-3">Theme</h2>
+      <div class="form-check mb-2">
+        <input class="form-check-input" type="radio" name="theme" id="themeLight" value="light" <%= currentTheme === 'light' ? 'checked' : '' %>>
+        <label class="form-check-label" for="themeLight">Light theme</label>
+      </div>
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="radio" name="theme" id="themeDark" value="dark" <%= currentTheme === 'dark' ? 'checked' : '' %>>
+        <label class="form-check-label" for="themeDark">Dark theme</label>
+      </div>
+      <button class="btn btn-primary" type="submit">Save preferences</button>
+    </form>
+
+    <div class="card p-4">
+      <h2 class="h5 mb-3">Cookie details</h2>
+      <p class="mb-1">Theme cookie: <code><%= currentTheme %></code></p>
+      <p class="mb-0">Last page visited: <code><%= lastVisited || 'Not recorded yet' %></code></p>
+    </div>
+  </div></div>
+</main>
+<%- include('partials/footer') %>

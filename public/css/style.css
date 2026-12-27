@@ -95,6 +95,26 @@ main .table thead th {
     overflow-wrap: anywhere;
 }
 
+/* Dark theme (set from the Preferences page cookie) */
+[data-bs-theme="dark"] body {
+    color: #e2e8f0;
+    background-color: #0f172a;
+}
+
+[data-bs-theme="dark"] main .table {
+    background-color: #1e293b;
+}
+
+[data-bs-theme="dark"] main .table thead th {
+    background-color: rgba(20, 184, 166, 0.16);
+    color: #99f6e4;
+    border-bottom-color: rgba(20, 184, 166, 0.3);
+}
+
+[data-bs-theme="dark"] .site-footer {
+    background-color: #020617;
+}
+
 /* Footer */
 .site-footer {
     background-color: #0b2f2b;
