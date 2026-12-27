@@ -12,11 +12,9 @@
                     <section class="card h-100 p-3">
                         <h2 class="h5"><%= service.name %></h2>
                         <p class="mb-0"><%= service.description %></p>
-                        <% if (service.sampleTicketId) { %>
-                            <a href="/tickets" class="btn btn-sm btn-outline-primary mt-2 align-self-start">
-                                Browse tickets
-                            </a>
-                        <% } %>
+                        <a href="/tickets/search?category=<%= encodeURIComponent(service.category) %>" class="btn btn-sm btn-outline-primary mt-2 align-self-start">
+                            Browse <%= service.category %> tickets
+                        </a>
                     </section>
                 </div>
             <% } %>

@@ -40,6 +40,19 @@ const tickets = [
         submittedBy: null,
         submittedByName: 'Sample resident',
         createdAt: new Date('2026-11-22T14:15:00Z')
+    },
+    {
+        id: 4,
+        title: 'Elevator Out of Service',
+        category: 'Elevator',
+        location: 'Building A',
+        unitNumber: 1,
+        description: 'The elevator stops between the first and second floors.',
+        urgency: 'High',
+        status: 'Open',
+        submittedBy: null,
+        submittedByName: 'Sample resident',
+        createdAt: new Date('2026-11-23T08:45:00Z')
     }
 ];
 
