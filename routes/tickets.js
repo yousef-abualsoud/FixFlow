@@ -90,6 +90,35 @@ router.get('/mine', requireLogin, (req, res) => {
     res.render('my-submissions', { title: 'My Submissions', tickets });
 });
 
+router.get('/search', (req, res) => {
+    const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+    const category = typeof req.query.category === 'string' ? req.query.category : '';
+    const status = typeof req.query.status === 'string' ? req.query.status : '';
+
+    let results = store.listTickets();
+    if (q) {
+        const needle = q.toLowerCase();
+        results = results.filter(ticket =>
+            ticket.title.toLowerCase().includes(needle) ||
+            ticket.description.toLowerCase().includes(needle) ||
+            ticket.location.toLowerCase().includes(needle)
+        );
+    }
+    if (options.categories.includes(category)) {
+        results = results.filter(ticket => ticket.category === category);
+    }
+    if (options.statuses.includes(status)) {
+        results = results.filter(ticket => ticket.status === status);
+    }
+
+    res.render('ticket-search', {
+        title: 'Search Tickets',
+        query: { q, category, status },
+        results,
+        ...options
+    });
+});
+
 router.post('/', requireLogin, (req, res) => {
     const ticket = fields(req.body);
     const errors = validate(ticket);
