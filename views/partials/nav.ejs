@@ -1,6 +1,7 @@
 <% const currentPage = typeof title !== 'undefined' ? title : ''; %>
 <% const user = typeof currentUser !== 'undefined' ? currentUser : null; %>
 <% const ticketPages = ['Maintenance Tickets', 'Search Tickets', 'My Submissions', 'New Ticket', 'Edit Ticket', 'Ticket Details']; %>
+<% const firstName = user ? user.name.trim().split(/\s+/)[0].replace(/^./, char => char.toUpperCase()) : ''; %>
 <nav class="navbar navbar-expand-lg navbar-dark site-navbar">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-2" href="/">
@@ -39,7 +40,7 @@
                         <a class="nav-link<%= currentPage === 'Dashboard' ? ' active' : '' %>" href="/dashboard">Dashboard</a>
                     </li>
                     <li class="nav-item">
-                        <span class="navbar-text px-lg-2">Hi, <%= user.name %></span>
+                        <span class="navbar-text px-lg-2">Hi, <%= firstName %></span>
                     </li>
                     <li class="nav-item">
                         <form action="/logout" method="POST" class="d-inline">
