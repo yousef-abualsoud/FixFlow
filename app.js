@@ -24,9 +24,11 @@ app.use(session({
     }
 }));
 
-// Make the logged-in user available to every EJS template.
+// Make the logged-in user and any flash message available to every EJS template.
 app.use((req, res, next) => {
     res.locals.currentUser = req.session.user || null;
+    res.locals.flash = req.session.flash || null;
+    if (req.session.flash) delete req.session.flash;
     next();
 });
 

@@ -12,17 +12,23 @@
         <div class="alert alert-danger" role="alert"><%= error %></div>
     <% } %>
 
-    <form action="/login" method="POST">
+    <form action="/login" method="POST" novalidate>
         <div class="mb-3">
             <label for="email" class="form-label">Email address</label>
-            <input id="email" name="email" type="email" class="form-control"
+            <input id="email" name="email" type="email" class="form-control<%= errors.email ? ' is-invalid' : '' %>"
                    value="<%= email %>" autocomplete="username" required>
+            <% if (errors.email) { %>
+                <div class="invalid-feedback"><%= errors.email.msg %></div>
+            <% } %>
         </div>
 
         <div class="mb-3">
             <label for="password" class="form-label">Password</label>
-            <input id="password" name="password" type="password"
-                   class="form-control" autocomplete="current-password" required>
+            <input id="password" name="password" type="password" class="form-control<%= errors.password ? ' is-invalid' : '' %>"
+                   autocomplete="current-password" required>
+            <% if (errors.password) { %>
+                <div class="invalid-feedback"><%= errors.password.msg %></div>
+            <% } %>
         </div>
 
         <button type="submit" class="btn btn-primary">Log in</button>

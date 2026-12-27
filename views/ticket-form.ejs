@@ -4,17 +4,53 @@
   <div class="row justify-content-center"><div class="col-lg-8">
     <a class="text-decoration-none" href="/tickets">← All tickets</a>
     <h1 class="my-3"><%= title %></h1>
-    <% if (error) { %><div class="alert alert-danger" role="alert"><%= error %></div><% } %>
-    <form method="post" action="<%= action %>" class="card shadow-sm p-4">
-      <div class="mb-3"><label class="form-label" for="title">Title</label><input class="form-control" id="title" name="title" required maxlength="100" value="<%= ticket.title || '' %>"></div>
-      <div class="row g-3 mb-3">
-        <div class="col-md-6"><label class="form-label" for="category">Category</label><select class="form-select" name="category" id="category" required><option disabled value="" <%= !ticket.category ? 'selected' : '' %>>Select category</option><% categories.forEach(option => { %><option <%= ticket.category === option ? 'selected' : '' %>><%= option %></option><% }) %></select></div>
-        <div class="col-md-6"><label class="form-label" for="location">Location</label><input class="form-control" id="location" name="location" required maxlength="120" value="<%= ticket.location || '' %>"></div>
+    <% if (Object.keys(errors).length) { %><div class="alert alert-danger" role="alert">Please fix the highlighted fields.</div><% } %>
+    <form method="post" action="<%= action %>" class="card shadow-sm p-4" novalidate>
+      <div class="mb-3">
+        <label class="form-label" for="title">Title</label>
+        <input class="form-control<%= errors.title ? ' is-invalid' : '' %>" id="title" name="title" required maxlength="100" value="<%= ticket.title || '' %>">
+        <% if (errors.title) { %><div class="invalid-feedback"><%= errors.title.msg %></div><% } %>
       </div>
-      <div class="mb-3"><label for="description" class="form-label">Description</label><textarea class="form-control" id="description" name="description" rows="5" required maxlength="1000"><%= ticket.description || '' %></textarea></div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label" for="category">Category</label>
+          <select class="form-select<%= errors.category ? ' is-invalid' : '' %>" name="category" id="category" required>
+            <option disabled value="" <%= !ticket.category ? 'selected' : '' %>>Select category</option>
+            <% categories.forEach(option => { %><option <%= ticket.category === option ? 'selected' : '' %>><%= option %></option><% }) %>
+          </select>
+          <% if (errors.category) { %><div class="invalid-feedback"><%= errors.category.msg %></div><% } %>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="location">Location</label>
+          <input class="form-control<%= errors.location ? ' is-invalid' : '' %>" id="location" name="location" required maxlength="120" value="<%= ticket.location || '' %>">
+          <% if (errors.location) { %><div class="invalid-feedback"><%= errors.location.msg %></div><% } %>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="unitNumber">Unit number</label>
+        <input class="form-control<%= errors.unitNumber ? ' is-invalid' : '' %>" id="unitNumber" name="unitNumber" type="number" min="1" max="9999" required value="<%= ticket.unitNumber || '' %>">
+        <% if (errors.unitNumber) { %><div class="invalid-feedback"><%= errors.unitNumber.msg %></div><% } %>
+      </div>
+      <div class="mb-3">
+        <label for="description" class="form-label">Description</label>
+        <textarea class="form-control<%= errors.description ? ' is-invalid' : '' %>" id="description" name="description" rows="5" required maxlength="1000"><%= ticket.description || '' %></textarea>
+        <% if (errors.description) { %><div class="invalid-feedback"><%= errors.description.msg %></div><% } %>
+      </div>
       <div class="row g-3 mb-4">
-        <div class="col-md-6"><label class="form-label" for="urgency">Urgency</label><select class="form-select" name="urgency" id="urgency"><% urgencies.forEach(option => { %><option <%= ticket.urgency === option ? 'selected' : '' %>><%= option %></option><% }) %></select></div>
-        <div class="col-md-6"><label class="form-label" for="status">Status</label><select class="form-select" name="status" id="status"><% statuses.forEach(option => { %><option <%= ticket.status === option ? 'selected' : '' %>><%= option %></option><% }) %></select></div>
+        <div class="col-md-6">
+          <label class="form-label" for="urgency">Urgency</label>
+          <select class="form-select<%= errors.urgency ? ' is-invalid' : '' %>" name="urgency" id="urgency">
+            <% urgencies.forEach(option => { %><option <%= ticket.urgency === option ? 'selected' : '' %>><%= option %></option><% }) %>
+          </select>
+          <% if (errors.urgency) { %><div class="invalid-feedback"><%= errors.urgency.msg %></div><% } %>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="status">Status</label>
+          <select class="form-select<%= errors.status ? ' is-invalid' : '' %>" name="status" id="status">
+            <% statuses.forEach(option => { %><option <%= ticket.status === option ? 'selected' : '' %>><%= option %></option><% }) %>
+          </select>
+          <% if (errors.status) { %><div class="invalid-feedback"><%= errors.status.msg %></div><% } %>
+        </div>
       </div>
       <div class="d-flex gap-2"><button class="btn btn-primary" type="submit">Save ticket</button><a class="btn btn-outline-secondary" href="/tickets">Cancel</a></div>
     </form>

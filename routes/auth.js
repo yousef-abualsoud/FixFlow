@@ -12,7 +12,7 @@ router.get('/register', requireGuest, (req, res) => {
         title: 'Register',
         name: '',
         email: '',
-        errors: []
+        errors: {}
     });
 });
 
@@ -50,14 +50,14 @@ const registerRules = [
 // Handle the registration form and create the account.
 router.post('/register', registerRules, async (req, res, next) => {
     const { name, email, password } = req.body;
-    const errors = validationResult(req);
+    const errors = validationResult(req).mapped();
 
-    if (!errors.isEmpty()) {
+    if (Object.keys(errors).length) {
         return res.status(422).render('register', {
             title: 'Register',
             name: typeof name === 'string' ? name : '',
             email: typeof email === 'string' ? email : '',
-            errors: errors.array().map(error => error.msg)
+            errors
         });
     }
 
@@ -69,7 +69,7 @@ router.post('/register', registerRules, async (req, res, next) => {
                 title: 'Register',
                 name,
                 email,
-                errors: ['This email is already registered.']
+                errors: { email: { msg: 'This email is already registered.' } }
             });
         }
 
@@ -81,11 +81,28 @@ router.post('/register', registerRules, async (req, res, next) => {
             role: 'resident'
         });
 
-        return res.redirect(303, '/login?registered=1');
+        req.session.flash = { type: 'success', text: 'Account created. You can log in now.' };
+        return res.redirect(303, '/login');
     } catch (error) {
         return next(error);
     }
 });
+
+// Validation rules for login.
+const loginRules = [
+    body('email')
+        .isString().withMessage('Please enter your email.')
+        .bail()
+        .trim()
+        .isEmail().withMessage('Please enter a valid email address.')
+        .bail()
+        .toLowerCase(),
+
+    body('password')
+        .isString().withMessage('Please enter your password.')
+        .bail()
+        .notEmpty().withMessage('Please enter your password.')
+];
 
 // Show the login page.
 router.get('/login', requireGuest, (req, res) => {
@@ -94,30 +111,36 @@ router.get('/login', requireGuest, (req, res) => {
         notice = 'You have been logged out.';
     } else if (req.query.loginRequired) {
         notice = 'Please log in to continue.';
-    } else if (req.query.registered) {
-        notice = 'Account created. You can log in now.';
     }
 
     res.render('login', {
         title: 'Login',
         email: '',
         error: '',
+        errors: {},
         notice
     });
 });
 
 // Handle the login form and save the user in the session.
-router.post('/login', async (req, res, next) => {
-    const email = typeof req.body.email === 'string'
-        ? req.body.email.trim().toLowerCase()
-        : '';
+router.post('/login', loginRules, async (req, res, next) => {
+    const { email, password } = req.body;
+    const errors = validationResult(req).mapped();
 
-    const password = req.body.password;
+    if (Object.keys(errors).length) {
+        return res.status(422).render('login', {
+            title: 'Login',
+            email: typeof email === 'string' ? email : '',
+            error: '',
+            errors,
+            notice: ''
+        });
+    }
+
     const user = users.find(user => user.email === email);
 
     try {
         const validLogin = user
-            && typeof password === 'string'
             && Buffer.byteLength(password, 'utf8') <= 72
             && await bcrypt.compare(password, user.passwordHash);
 
@@ -126,6 +149,7 @@ router.post('/login', async (req, res, next) => {
                 title: 'Login',
                 email,
                 error: 'Incorrect email or password.',
+                errors: {},
                 notice: ''
             });
         }
@@ -139,6 +163,8 @@ router.post('/login', async (req, res, next) => {
                 email: user.email,
                 role: user.role
             };
+
+            req.session.flash = { type: 'success', text: 'Welcome back, ' + user.name + '!' };
 
             req.session.save(error => {
                 if (error) return next(error);

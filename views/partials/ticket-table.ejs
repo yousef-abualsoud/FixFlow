@@ -1,12 +1,13 @@
 <div class="table-responsive">
   <table class="table align-middle mb-0">
-    <thead class="table-light"><tr><th>Title</th><th>Category</th><th>Location</th><th>Urgency</th><th>Status</th><th>Actions</th></tr></thead>
+    <thead class="table-light"><tr><th>Title</th><th>Category</th><th>Location</th><th>Unit</th><th>Urgency</th><th>Status</th><th>Actions</th></tr></thead>
     <tbody>
     <% tickets.forEach(ticket => { %>
       <tr>
         <td><a class="fw-semibold text-decoration-none" href="/tickets/<%= ticket.id %>"><%= ticket.title %></a></td>
         <td><%= ticket.category %></td>
         <td><%= ticket.location %></td>
+        <td><%= ticket.unitNumber %></td>
         <td><span class="badge text-bg-<%= ticket.urgency === 'High' ? 'danger' : ticket.urgency === 'Medium' ? 'warning' : 'secondary' %>"><%= ticket.urgency %></span></td>
         <td><span class="badge text-bg-<%= ticket.status === 'Resolved' ? 'success' : ticket.status === 'In Progress' ? 'primary' : 'secondary' %>"><%= ticket.status %></span></td>
         <td>
