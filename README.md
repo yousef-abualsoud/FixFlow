@@ -158,6 +158,8 @@ FixFlow/
 │   └── store.js           # Temporary in-memory tickets (Phase 3 replaces with MongoDB)
 ├── middleware/
 │   └── auth.js            # requireLogin and requireGuest route guards
+├── utils/
+│   └── names.js           # capitalizeName and firstName display helpers
 ├── routes/
 │   ├── index.js           # GET / and GET /about
 │   ├── services.js        # GET /services

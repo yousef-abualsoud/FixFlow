@@ -2,6 +2,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const { body, validationResult } = require('express-validator');
 const { requireGuest } = require('../middleware/auth');
+const { capitalizeName } = require('../utils/names');
 
 const router = express.Router();
 const users = [];
@@ -75,7 +76,7 @@ router.post('/register', registerRules, async (req, res, next) => {
 
         users.push({
             id: users.length + 1,
-            name,
+            name: capitalizeName(name),
             email,
             passwordHash,
             role: 'resident'
@@ -154,17 +155,19 @@ router.post('/login', loginRules, async (req, res, next) => {
             });
         }
 
+        const displayName = capitalizeName(user.name);
+
         req.session.regenerate(error => {
             if (error) return next(error);
 
             req.session.user = {
                 id: user.id,
-                name: user.name,
+                name: displayName,
                 email: user.email,
                 role: user.role
             };
 
-            req.session.flash = { type: 'success', text: 'Welcome back, ' + user.name + '!' };
+            req.session.flash = { type: 'success', text: 'Welcome back, ' + displayName + '!' };
 
             req.session.save(error => {
                 if (error) return next(error);

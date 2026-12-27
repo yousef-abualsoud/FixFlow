@@ -5,7 +5,7 @@
       <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
         <div>
           <h1 class="mb-1">My submissions</h1>
-          <p class="text-secondary mb-0">Tickets you have reported, <%= currentUser.name %>.</p>
+          <p class="text-secondary mb-0">Tickets you have reported, <%= capitalizeName(currentUser.name) %>.</p>
         </div>
         <a class="btn btn-primary" href="/tickets/new">+ New ticket</a>
       </div>

@@ -4,12 +4,17 @@ const session = require('express-session');
 const cookieParser = require('cookie-parser');
 const { randomBytes } = require('node:crypto');
 const authRouter = require('./routes/auth');
+const { capitalizeName, firstName } = require('./utils/names');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 // View engine
 app.set('view engine', 'ejs');
+
+// Name formatting helpers available to every EJS template.
+app.locals.capitalizeName = capitalizeName;
+app.locals.firstName = firstName;
 
 // Middleware
 app.use(express.urlencoded({ extended: true }));

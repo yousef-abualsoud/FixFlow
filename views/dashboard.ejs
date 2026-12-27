@@ -1,7 +1,7 @@
 <%- include('partials/header') %>
 <main class="container py-5">
   <h1 class="mb-1">Dashboard</h1>
-  <p class="text-secondary mb-4">Welcome back, <%= currentUser.name %>.</p>
+  <p class="text-secondary mb-4">Welcome back, <%= capitalizeName(currentUser.name) %>.</p>
 
   <div class="row g-3 mb-4">
     <div class="col-md-4">
@@ -28,7 +28,7 @@
     <h2 class="h5 mb-3">Account</h2>
     <dl class="row mb-0">
       <dt class="col-sm-3">Name</dt>
-      <dd class="col-sm-9"><%= currentUser.name %></dd>
+      <dd class="col-sm-9"><%= capitalizeName(currentUser.name) %></dd>
       <dt class="col-sm-3">Email</dt>
       <dd class="col-sm-9"><%= currentUser.email %></dd>
       <dt class="col-sm-3">Role</dt>
