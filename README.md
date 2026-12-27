@@ -6,20 +6,25 @@ place instead of scattered phone calls, emails, and paper notes.
 
 Built for the **Modern Programming Languages (MPL)** university course by a team of
 four students. **Phase 1** delivered the Express + EJS front-end structure with
-server-side routing; **Phase 2 (current)** adds MongoDB persistence with full
-create / read / update / delete (CRUD) support for maintenance tickets via Mongoose.
+server-side routing; **Phase 2 (current)** adds HTML forms with GET/POST processing,
+server-side validation, sessions and authentication, cookies, and Bootstrap layouts
+with responsive navigation. Data is stored temporarily in memory — **Phase 3** will
+connect the app to MongoDB with Mongoose models and full database CRUD.
 
 ## Features
 
 - Express server with EJS view engine and template inheritance
 - Home, About, Services, and Contact pages plus a custom 404 page
-- Maintenance tickets stored in MongoDB through a Mongoose model
-- Ticket CRUD: list, create, view, edit, and delete tickets
-- Server-side validation with Mongoose schemas; forms re-render with friendly errors
-- Central Express error handler and a "database unavailable" maintenance page
-- Ticket status and urgency rendered as color-coded Bootstrap badges
-- Reusable header, navigation, and footer partials
-- Bootstrap 5 layout with a custom teal theme
+- User registration and login with bcrypt password hashing (in-memory user store)
+- Sessions with express-session: login state and role, protected routes, logout
+- Session-aware navigation (Login/Register vs Dashboard/Logout) and flash messages
+- User dashboard and "My submissions" page filtered by the session user
+- Ticket CRUD (list, create, view, edit, delete) stored temporarily in memory
+- Server-side validation with express-validator; per-field error messages
+- Ticket search and filter page using a GET form and `req.query`
+- Cookie preference page: light/dark theme cookie + last-visited-page cookie
+- Responsive Bootstrap 5 layout with a custom teal theme and dark mode
+- Reusable header, navigation, footer, flash, and ticket-table partials
 
 ## Tech stack
 
@@ -29,40 +34,39 @@ create / read / update / delete (CRUD) support for maintenance tickets via Mongo
 | Server | Express 4 |
 | Templates | EJS |
 | Styling | Bootstrap 5 (CDN) + custom CSS |
-| Database | MongoDB + Mongoose 8 |
+| Sessions | express-session |
+| Cookies | cookie-parser |
+| Validation | express-validator |
+| Passwords | bcryptjs |
+| Config | dotenv |
+| Database | Phase 3: MongoDB + Mongoose (not used yet) |
 
 ## Requirements
 
 - Node.js 18 or newer
 - npm
 - Git
-- MongoDB — either a local **MongoDB Community Server** instance or a free
-  **MongoDB Atlas** cluster
 
 ## Installation
 
 ```bash
-git clone https://github.com/yousef-shanableh/FixFlow.git
+git clone https://github.com/yousef-abualsoud/FixFlow.git
 cd FixFlow
 npm install
 ```
 
-Make sure MongoDB is running. By default the app connects to
-`mongodb://127.0.0.1:27017/fixflow`, so a local instance with default settings works
-out of the box. To use MongoDB Atlas instead, set `MONGODB_URI` to your cluster's
-connection string (see below).
-
 ## Configuration
 
-The app reads the `MONGODB_URI` environment variable. The easiest way to set it is a
-`.env` file (loaded automatically at startup by `dotenv`):
+The app reads `SESSION_SECRET` from the environment. A random secret is generated at
+startup if it is not set, but that invalidates sessions on every restart. To set a
+stable secret, create a `.env` file (loaded automatically by `dotenv`):
 
 ```bash
 cp .env.example .env
-# then edit .env if you use MongoDB Atlas or a non-default local instance
+# then edit .env and set a long random value for SESSION_SECRET
 ```
 
-`.env` is listed in `.gitignore` — never commit real connection strings or credentials.
+`.env` is listed in `.gitignore` — never commit secrets or credentials.
 
 ## Running the app
 
@@ -82,8 +86,9 @@ Open [http://localhost:3000](http://localhost:3000). To use another port:
 PORT=3001 npm start
 ```
 
-> If MongoDB is not reachable, the site still starts, but ticket pages show a
-> friendly "database unavailable" notice instead of crashing.
+No database is required for Phase 2. Tickets and registered users are stored in memory
+and reset when the server restarts (register an account, then log in, to try the
+protected pages).
 
 ## Routes
 
@@ -93,32 +98,48 @@ PORT=3001 npm start
 | `/about` | GET | About the project and team |
 | `/services` | GET | Maintenance service categories |
 | `/contact` | GET | Contact form (display-only) |
+| `/register` | GET | Registration form |
+| `/register` | POST | Create an account (validated, bcrypt hash) |
+| `/login` | GET | Login form |
+| `/login` | POST | Verify credentials and create a session |
+| `/logout` | POST | Destroy the session and redirect to login |
+| `/dashboard` | GET | User dashboard (login required) |
 | `/tickets` | GET | All maintenance tickets (newest first) |
-| `/tickets/new` | GET | Form to report a new ticket |
-| `/tickets` | POST | Create a ticket from the form |
+| `/tickets/new` | GET | Form to report a new ticket (login required) |
+| `/tickets` | POST | Create a ticket from the form (login required) |
+| `/tickets/mine` | GET | Tickets submitted by the logged-in user (login required) |
+| `/tickets/search` | GET | Search/filter tickets via `req.query` (`q`, `category`, `status`) |
 | `/tickets/:id` | GET | Ticket detail page |
-| `/tickets/:id/edit` | GET | Form to update a ticket |
-| `/tickets/:id/edit` | POST | Save ticket updates |
-| `/tickets/:id/delete` | POST | Delete a ticket |
+| `/tickets/:id/edit` | GET | Form to update a ticket (owner only) |
+| `/tickets/:id/edit` | POST | Save ticket updates (owner only) |
+| `/tickets/:id/delete` | POST | Delete a ticket (owner only) |
+| `/preferences` | GET | Cookie preference page (theme + last visited) |
+| `/preferences` | POST | Save the theme cookie (`maxAge` 30 days) |
 | any other URL | any | Custom 404 page |
 
 ## Project structure
 
 ```
 FixFlow/
-├── app.js                 # Express setup: middleware, view engine, router mounting,
-│                          #   MongoDB connection, 404 catch-all, central error handler
+├── app.js                 # Express setup: middleware, session, cookies, view engine,
+│                          #   router mounting, flash/theme locals, 404, error handler
+├── data/
+│   └── store.js           # Temporary in-memory tickets (Phase 3 replaces with MongoDB)
+├── middleware/
+│   └── auth.js            # requireLogin and requireGuest route guards
 ├── routes/
 │   ├── index.js           # GET / and GET /about
 │   ├── services.js        # GET /services
-│   ├── tickets.js         # Ticket CRUD routes backed by MongoDB
+│   ├── tickets.js         # Ticket CRUD, /tickets/mine, /tickets/search
+│   ├── auth.js            # Register, login, logout (in-memory users, sessions)
+│   ├── dashboard.js       # GET /dashboard (login required)
+│   ├── preferences.js     # GET/POST /preferences (theme cookie)
 │   └── contact.js         # GET /contact
-├── models/
-│   └── Ticket.js          # Mongoose schema for maintenance tickets
+├── models/                # Reserved for Phase 3 Mongoose models
 ├── views/                 # EJS pages
-│   └── partials/          # header, nav, footer
+│   └── partials/          # header, nav, footer, flash, ticket-table
 ├── public/
-│   ├── css/style.css      # Custom theme
+│   ├── css/style.css      # Custom theme + dark theme
 │   └── images/logo.svg    # Brand logo
 ├── .env.example           # Example environment variables
 └── package.json
@@ -128,6 +149,6 @@ FixFlow/
 
 - Contact form is display-only for now — no submissions are stored (planned for
   a later phase).
-- The tickets collection is named `tickets` inside the `fixflow` database (or
-  whatever database your `MONGODB_URI` points to).
+- Users and tickets are kept in memory in Phase 2; Phase 3 adds MongoDB models
+  (User, Ticket, and more) with Mongoose.
 - Unit members and roles are documented on the About page.
